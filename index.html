@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Toán Lớp 5 - Cuối Kì I (Full)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 800px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin: 20px; border-top: 6px solid #3498db; }
+        h1 { text-align: center; color: #2980b9; font-size: 26px; margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #7f8c8d; margin-bottom: 25px; font-style: italic; }
+        
+        .progress-container { width: 100%; background-color: #ecf0f1; height: 12px; border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: #3498db; width: 0%; transition: width 0.4s ease; border-radius: 10px; }
+        
+        .question-box { display: none; animation: slideIn 0.3s; }
+        .question-box.active { display: block; }
+        .question-text { font-size: 20px; font-weight: 600; color: #2c3e50; margin-bottom: 20px; line-height: 1.5; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option-label { padding: 15px 18px; background: #fff; border: 2px solid #bdc3c7; border-radius: 10px; cursor: pointer; transition: all 0.2s; position: relative; display: flex; align-items: center; }
+        .option-label:hover { border-color: #3498db; background-color: #ebf5fb; }
+        .option-label input { margin-right: 15px; width: 20px; height: 20px; accent-color: #3498db; }
+        .option-label span { font-size: 17px; color: #34495e; }
+        
+        input[type="radio"]:checked + span { font-weight: bold; color: #2980b9; }
+        .option-label:has(input:checked) { border-color: #3498db; background-color: #ebf5fb; }
+        
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+        button { padding: 12px 28px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-next { background-color: #3498db; color: white; }
+        .btn-next:hover { background-color: #2980b9; transform: translateY(-2px); }
+        .btn-prev { background-color: #95a5a6; color: white; }
+        .btn-prev:hover { background-color: #7f8c8d; }
+        .btn-submit { background-color: #e67e22; color: white; }
+        .btn-submit:hover { background-color: #d35400; }
+
+        .result-screen, .start-screen { text-align: center; }
+        .score-display { font-size: 4em; font-weight: 800; color: #3498db; margin: 20px 0; text-shadow: 2px 2px 0px #eee; }
+        input[type="text"] { padding: 15px; width: 80%; font-size: 18px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 20px; outline: none; }
+        input[type="text"]:focus { border-color: #3498db; }
+
+        .review-mode .question-box { display: block; border-bottom: 1px dashed #bdc3c7; padding-bottom: 25px; margin-bottom: 25px; }
+        .review-mode .correct-answer { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .review-mode .correct-answer span { color: #155724 !important; font-weight: bold; }
+        .review-mode .wrong-answer { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        .review-mode .wrong-answer span { color: #721c24 !important; }
+        .hidden { display: none !important; }
+        
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen" class="start-screen">
+        <h1>ÔN TẬP TOÁN LỚP 5</h1>
+        <p class="subtitle">Đề cương đầy đủ 5 phần (Số học & Hình học)</p>
+        <p>Mời em nhập họ tên để bắt đầu:</p>
+        <input type="text" id="student-name" placeholder="Ví dụ: Nguyễn Văn Toán - 5A">
+        <br>
+        <button class="btn-next" onclick="startQuiz()">BẮT ĐẦU TÍNH TOÁN</button>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+        <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+        <div id="question-container"></div>
+        
+        <div class="nav-buttons">
+            <button class="btn-prev" id="btn-prev" onclick="changeQuestion(-1)">Câu trước</button>
+            <button class="btn-next" id="btn-next" onclick="changeQuestion(1)">Câu sau</button>
+            <button class="btn-submit hidden" id="btn-submit" onclick="finishQuiz()">NỘP BÀI</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden result-screen">
+        <h2>Kết quả của: <span id="final-name" style="color:#2980b9;"></span></h2>
+        <div class="score-display"><span id="score">0</span>/25</div>
+        <p id="message" style="font-size: 18px; font-weight: 500;"></p>
+        <div style="margin-top: 30px;">
+            <button class="btn-submit" onclick="reviewQuiz()">Xem đáp án chi tiết</button>
+            <button class="btn-prev" onclick="location.reload()">Làm đề khác</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // --- PHẦN 1: SỐ THẬP PHÂN ---
+        { q: "Câu 1: Chữ số 8 trong số thập phân 95,284 có giá trị là gì?", a: ["8 đơn vị", "8 phần mười", "8 phần trăm", "8 phần nghìn"], c: 2 },
+        { q: "Câu 2: Hỗn số 3 và 45/1000 viết dưới dạng số thập phân là:", a: ["3,45", "3,045", "3,0045", "34,5"], c: 1 },
+        { q: "Câu 3: Làm tròn số 18,65 đến số tự nhiên gần nhất ta được:", a: ["18", "19", "18,6", "18,7"], c: 1 },
+        { q: "Câu 4: Số thập phân nào dưới đây lớn hơn 4,5?", a: ["4,49", "4,099", "4,51", "4,50"], c: 2 },
+        { q: "Câu 5: Số thích hợp điền vào chỗ chấm: 5m² 8dm² = ........ m² là:", a: ["5,8", "5,08", "5,008", "58"], c: 1 },
+        { q: "Câu 6: Nhân số 245 với số nào để được kết quả là 2,45?", a: ["0,1", "0,01", "0,001", "10"], c: 1 },
+        { q: "Câu 7: Tìm x biết: x × 0,1 = 4,5", a: ["x = 45", "x = 0,45", "x = 4,05", "x = 450"], c: 0 },
+
+        // --- PHẦN 2: CÁC PHÉP TÍNH ---
+        { q: "Câu 8: Kết quả của phép tính: 60,5 + 8,94 là bao nhiêu?", a: ["68,44", "69,44", "14,99", "68,99"], c: 1 },
+        { q: "Câu 9: Kết quả của phép tính: 234 - 56,25 là bao nhiêu?", a: ["177,75", "178,75", "122,25", "177,25"], c: 0 },
+        { q: "Câu 10: Tìm kết quả của phép chia: 95,2 : 6,8", a: ["12", "14", "13", "1,4"], c: 1 },
+        { q: "Câu 11: Tính bằng cách thuận tiện: 4,8 × 2,5 × 4", a: ["48", "480", "4,8", "12,8"], c: 0 },
+        // Giải thích: 2,5 x 4 = 10; 4,8 x 10 = 48
+
+        // --- PHẦN 3: ĐẠI LƯỢNG ---
+        { q: "Câu 12: Diện tích nước Việt Nam khoảng 331 212 ... (đơn vị nào?)", a: ["m²", "ha", "km²", "dm²"], c: 2 },
+        { q: "Câu 13: Diện tích một chiếc thẻ nhớ điện thoại khoảng 150 ... (đơn vị nào?)", a: ["mm²", "cm²", "dm²", "m²"], c: 0 },
+        { q: "Câu 14: Đổi đơn vị: 3,5 km² = ........... ha", a: ["35 ha", "350 ha", "3500 ha", "3,05 ha"], c: 1 },
+        
+        // --- PHẦN 4: HÌNH HỌC ---
+        { q: "Câu 15: Hình nào sau đây có một cặp cạnh song song?", a: ["Hình tam giác", "Hình thang", "Hình tròn", "Hình lập phương"], c: 1 },
+        { q: "Câu 16: Hình tam giác đều có 3 góc bằng nhau và bằng bao nhiêu độ?", a: ["30 độ", "60 độ", "90 độ", "180 độ"], c: 1 },
+        { q: "Câu 17: Đường cao của hình tam giác là đoạn thẳng hạ từ đỉnh và ... với cạnh đáy.", a: ["Song song", "Cắt nhau", "Vuông góc", "Bằng nhau"], c: 2 },
+
+        // --- PHẦN 5: GIẢI TOÁN (Đã chuyển thành trắc nghiệm) ---
+        // Bài Taxi: Thay số: 2km đầu giá 12k, km sau giá 10k. Đi 15km.
+        // 2km đầu = 24k. 13km sau = 130k. Tổng 154k.
+        { q: "Câu 18 (Bài toán Taxi): Bác Ba đi taxi 15km. Giá cước: 2km đầu giá 12.000đ/km; các km sau giá 10.000đ/km. Bác Ba phải trả bao nhiêu tiền?", a: ["150.000 đồng", "154.000 đồng", "180.000 đồng", "144.000 đồng"], c: 1 },
+        
+        // Bài tiền điện: Thay số: Dùng 80 số. 50 số đầu giá 1500, số sau giá 2000.
+        // 50*1500 = 75,000. 30*2000 = 60,000. Tổng 135,000.
+        { q: "Câu 19 (Tiền điện): Nhà Lan dùng 80 số điện. 50 số đầu giá 1.500đ/số; từ số 51 trở đi giá 2.000đ/số. Tính tổng tiền điện?", a: ["160.000 đồng", "120.000 đồng", "135.000 đồng", "140.000 đồng"], c: 2 },
+
+        // Bài Bãi xe: 2 giờ đầu 10k (tổng), giờ sau 5k/giờ. Gửi 5 giờ.
+        // 2 giờ đầu = 10k. 3 giờ sau = 15k. Tổng 25k.
+        { q: "Câu 20 (Gửi xe): Phí gửi xe: 2 giờ đầu tiên giá 10.000đ (trọn gói); những giờ sau giá 5.000đ/giờ. Bác Hà gửi 5 giờ thì mất bao nhiêu tiền?", a: ["25.000 đồng", "35.000 đồng", "15.000 đồng", "30.000 đồng"], c: 0 },
+
+        // Bài toán diện tích ruộng lúa: Đáy lớn 40, đáy bé 30, cao 20.
+        // S = (40+30)*20/2 = 700m2. 
+        // 100m2 thu 60kg => 700m2 thu 7*60 = 420kg = 4,2 tạ.
+        { q: "Câu 21: Thửa ruộng hình thang có đáy lớn 40m, đáy bé 30m, chiều cao 20m. Trung bình 100m² thu được 60kg thóc. Hỏi thu được bao nhiêu TẠ thóc?", a: ["42 tạ", "4,2 tạ", "420 tạ", "0,42 tạ"], c: 1 },
+
+        // Bài toán mở rộng tam giác
+        // Diện tích tăng 30m2, đáy tăng 4m => Chiều cao = 30x2 : 4 = 15m.
+        // Đáy cũ 20m => S cũ = 20x15 : 2 = 150m2.
+        { q: "Câu 22: Tam giác có đáy 20m. Kéo dài đáy thêm 4m thì diện tích tăng thêm 30m². Tính diện tích ban đầu?", a: ["150 m²", "300 m²", "100 m²", "60 m²"], c: 0 },
+
+        // Bài toán giảm diện tích
+        // S giảm 24cm2, đáy giảm 4cm => Chiều cao = 24x2 : 4 = 12cm.
+        // Đáy cũ 32cm => S cũ = 32x12 : 2 = 192cm2.
+        { q: "Câu 23: Tam giác có đáy 32cm. Nếu giảm đáy đi 4cm thì diện tích giảm 24cm². Tính diện tích ban đầu?", a: ["384 cm²", "192 cm²", "96 cm²", "128 cm²"], c: 1 },
+
+        // Bài toán hình thang (Trồng khoai)
+        // Tổng hai đáy 80m, chiều cao bằng trung bình cộng 2 đáy => Cao = 80:2 = 40m.
+        // S = 80 * 40 : 2 = 1600m2.
+        // 1m2 thu 4kg => 1600*4 = 6400kg = 6,4 tấn.
+        { q: "Câu 24: Mảnh vườn hình thang có tổng hai đáy là 80m, chiều cao bằng trung bình cộng hai đáy. Mỗi 1m² thu được 4kg khoai. Hỏi thu được bao nhiêu TẤN khoai?", a: ["3,2 tấn", "6,4 tấn", "64 tấn", "12,8 tấn"], c: 1 },
+        
+        // Bài toán hình thang vuông chia đất
+        // Đáy lớn 60, bé 30, cao 40. S = (60+30)*40/2 = 1800m2.
+        // Dành 1/3 làm nhà => Còn 2/3 trồng cây. S cây = 1800 * 2/3 = 1200m2.
+        { q: "Câu 25: Mảnh đất hình thang vuông có diện tích 1800m². Người ta dành 1/3 diện tích làm nhà, phần còn lại trồng cây. Tính diện tích trồng cây?", a: ["600 m²", "1200 m²", "900 m²", "1500 m²"], c: 1 }
+    ];
+
+    let currentIdx = 0;
+
+    function startQuiz() {
+        const name = document.getElementById('student-name').value;
+        if (!name.trim()) return alert("Vui lòng nhập tên để làm bài!");
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-area').classList.remove('hidden');
+        document.getElementById('final-name').innerText = name;
+        renderQuestions();
+        showQuestion(0);
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('question-container');
+        container.innerHTML = questions.map((q, idx) => `
+            <div class="question-box" id="q-box-${idx}">
+                <div class="question-text">${q.q}</div>
+                <div class="options">
+                    ${q.a.map((opt, i) => `
+                        <label class="option-label">
+                            <input type="radio" name="q${idx}" value="${i}">
+                            <span>${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showQuestion(idx) {
+        document.querySelectorAll('.question-box').forEach(box => box.classList.remove('active'));
+        document.getElementById(`q-box-${idx}`).classList.add('active');
+        
+        const percent = ((idx + 1) / questions.length) * 100;
+        document.getElementById('progress').style.width = `${percent}%`;
+
+        document.getElementById('btn-prev').style.visibility = idx === 0 ? 'hidden' : 'visible';
+        
+        if (idx === questions.length - 1) {
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('btn-submit').classList.remove('hidden');
+        } else {
+            document.getElementById('btn-next').classList.remove('hidden');
+            document.getElementById('btn-submit').classList.add('hidden');
+        }
+        currentIdx = idx;
+    }
+
+    function changeQuestion(step) {
+        showQuestion(currentIdx + step);
+    }
+
+    function finishQuiz() {
+        let notAnswered = 0;
+        questions.forEach((q, i) => {
+            if (!document.querySelector(`input[name="q${i}"]:checked`)) notAnswered++;
+        });
+
+        if (notAnswered > 0) {
+            if (!confirm(`Còn ${notAnswered} câu chưa làm. Nộp bài luôn chứ?`)) return;
+        }
+
+        let score = 0;
+        questions.forEach((q, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if (selected && parseInt(selected.value) === q.c) score++;
+        });
+
+        document.getElementById('quiz-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('score').innerText = score;
+        
+        const msg = document.getElementById('message');
+        if (score === 25) {
+            msg.innerText = "Tuyệt đối! Em là thiên tài toán học.";
+            msg.style.color = "#27ae60";
+        } else if (score >= 20) {
+            msg.innerText = "Rất giỏi! Em tính toán rất cẩn thận.";
+            msg.style.color = "#2980b9";
+        } else {
+            msg.innerText = "Cần rèn luyện thêm kĩ năng tính toán em nhé.";
+            msg.style.color = "#c0392b";
+        }
+    }
+
+    function reviewQuiz() {
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('quiz-area').classList.remove('hidden');
+        document.getElementById('quiz-area').classList.add('review-mode');
+        
+        document.querySelector('.nav-buttons').style.display = 'none';
+        document.querySelector('.progress-container').style.display = 'none';
+        
+        document.querySelectorAll('.question-box').forEach((box, idx) => {
+            box.classList.add('active');
+            const inputs = box.querySelectorAll('input');
+            const userAns = document.querySelector(`input[name="q${idx}"]:checked`);
+            const correctAns = questions[idx].c;
+
+            inputs.forEach((input, i) => {
+                input.disabled = true;
+                const label = input.parentElement;
+                if (i === correctAns) {
+                    label.classList.add('correct-answer');
+                    label.innerHTML += " ✅";
+                }
+                if (userAns && parseInt(userAns.value) === i && i !== correctAns) {
+                    label.classList.add('wrong-answer');
+                    label.innerHTML += " ❌";
+                }
+            });
+        });
+        window.scrollTo(0, 0);
+    }
+</script>
+
+</body>
+</html>
